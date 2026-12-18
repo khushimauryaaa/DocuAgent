@@ -5,8 +5,8 @@ from backend.document_processor.embedding_generator import generate_embedding
 from backend.vector_store.sqlite_store import store_chunks
 
 
-def process_document(pdf_path):
-    """Extract, chunk, embed and store an uploaded PDF."""
+def process_document(pdf_path, document_id):
+    """Process a PDF and store its chunks under a unique document ID."""
 
     print("Loading PDF...")
     pages = extract_text_from_pdf(pdf_path)
@@ -27,7 +27,7 @@ def process_document(pdf_path):
         embeddings.append(embedding)
 
     print("Storing chunks in SQLite...")
-    store_chunks(chunks, embeddings)
+    store_chunks(chunks, embeddings, document_id)
 
     print("Document ingestion completed!")
 

@@ -18,12 +18,14 @@ def get_connection():
 
 
 def initialize_database():
-    """Create the document storage table."""
+    """Create and update the document storage table."""
 
     with get_connection() as connection:
+
         connection.execute("""
             CREATE TABLE IF NOT EXISTS documents (
                 id TEXT PRIMARY KEY,
+                document_id TEXT,
                 text TEXT NOT NULL,
                 embedding TEXT NOT NULL,
                 page_number INTEGER,
@@ -31,11 +33,30 @@ def initialize_database():
             )
         """)
 
+        # Add document_id to older databases if it is missing.
+        columns = [
+            row[1]
+            for row in connection.execute(
+                "PRAGMA table_info(documents)"
+            ).fetchall()
+        ]
+
+        if "document_id" not in columns:
+            connection.execute("""
+                ALTER TABLE documents
+                ADD COLUMN document_id TEXT
+            """)
+
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_document_id
+            ON documents(document_id)
+        """)
+
         connection.commit()
 
 
-def store_chunks(chunks, embeddings):
-    """Store text chunks and embeddings in SQLite."""
+def store_chunks(chunks, embeddings, document_id):
+    """Store chunks and embeddings for a specific document."""
 
     if len(chunks) != len(embeddings):
         raise ValueError("Chunks and embeddings count must match.")
@@ -43,18 +64,24 @@ def store_chunks(chunks, embeddings):
     if not chunks:
         raise ValueError("No chunks provided.")
 
+    if not document_id:
+        raise ValueError("Document ID is required.")
+
     initialize_database()
 
     with get_connection() as connection:
 
         for chunk, embedding in zip(chunks, embeddings):
 
+            unique_id = f"{document_id}_chunk_{chunk['chunk_id']}"
+
             connection.execute("""
                 INSERT OR REPLACE INTO documents
-                (id, text, embedding, page_number, chunk_id)
-                VALUES (?, ?, ?, ?, ?)
+                (id, document_id, text, embedding, page_number, chunk_id)
+                VALUES (?, ?, ?, ?, ?, ?)
             """, (
-                f"chunk_{chunk['chunk_id']}",
+                unique_id,
+                document_id,
                 chunk["text"],
                 json.dumps(embedding),
                 chunk["page_number"],
@@ -69,6 +96,9 @@ def store_chunks(chunks, embeddings):
 def cosine_similarity(vector_a, vector_b):
     """Calculate cosine similarity between two vectors."""
 
+    if len(vector_a) != len(vector_b):
+        raise ValueError("Embedding dimensions must match.")
+
     dot_product = sum(a * b for a, b in zip(vector_a, vector_b))
 
     magnitude_a = math.sqrt(sum(a * a for a in vector_a))
@@ -80,16 +110,24 @@ def cosine_similarity(vector_a, vector_b):
     return dot_product / (magnitude_a * magnitude_b)
 
 
-def search_chunks(query_embedding, top_k=3):
-    """Find the most relevant document chunks."""
+def search_chunks(query_embedding, document_id, top_k=3):
+    """Search only within the specified document."""
+
+    if not document_id:
+        raise ValueError("Document ID is required.")
+
+    if top_k <= 0:
+        raise ValueError("top_k must be positive.")
 
     initialize_database()
 
     with get_connection() as connection:
+
         rows = connection.execute("""
             SELECT id, text, embedding, page_number, chunk_id
             FROM documents
-        """).fetchall()
+            WHERE document_id = ?
+        """, (document_id,)).fetchall()
 
     results = []
 
