@@ -24,6 +24,28 @@ It uses Retrieval-Augmented Generation (RAG) to retrieve relevant document passa
 - **PDF Processing:** pypdf, pypdfium2
 - **OCR:** Tesseract OCR
 
+## Application Preview
+
+### 1. DocuAgent Homepage
+
+![DocuAgent Homepage](screenshots/homepage.png)
+
+### 2. PDF Document Upload
+
+![PDF Upload](screenshots/document-upload.png)
+
+### 3. Successful Document Processing
+
+![Successful Processing](screenshots/succesful-run.png)
+
+### 4. AI-Powered Document Q&A
+
+![Document Q&A](screenshots/demo.png)
+
+### 5. Context-Grounded AI Response
+
+![AI Answer Results](screenshots/answer-result.png)
+
 ## Project Structure
 
 ```text
@@ -35,6 +57,7 @@ docuagent/
 │   └── ingestion.py
 ├── frontend/
 │   └── app.py
+├── screenshots/
 ├── data/
 ├── requirements.txt
 └── README.md
@@ -42,42 +65,44 @@ docuagent/
 
 ## Setup Instructions
 
-1. Clone this repository:
+### 1. Clone the repository
 
-   ```bash
-   git clone YOUR_REPOSITORY_URL
-   cd docuagent
-   ```
+```bash
+git clone https://github.com/khushimauryaaa/DocuAgent.git
+cd DocuAgent
+```
 
-2. Create a virtual environment:
+### 2. Create a virtual environment
 
-   ```bash
-   python -m venv venv
-   ```
+```bash
+python -m venv venv
+```
 
-3. Activate the environment on Windows:
+### 3. Activate the environment (Windows)
 
-   ```powershell
-   .\venv\Scripts\Activate.ps1
-   ```
+```powershell
+.\venv\Scripts\Activate.ps1
+```
 
-4. Install dependencies:
+### 4. Install dependencies
 
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
+```bash
+python -m pip install -r requirements.txt
+```
 
-5. Set your Gemini API key:
+### 5. Configure your Gemini API key
 
-   ```powershell
-   $env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-   ```
+```powershell
+$env:GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+```
 
-6. Launch the application:
+### 6. Launch the application
 
-   ```bash
-   streamlit run frontend/app.py
-   ```
+```bash
+python -m streamlit run frontend/app.py
+```
+
+**Note:** Tesseract OCR must also be installed separately for scanned PDF processing.
 
 ## Usage
 
@@ -85,7 +110,7 @@ docuagent/
 2. Upload a PDF document.
 3. Wait for document processing.
 4. Ask questions about the uploaded document.
-5. Review the generated answer and source-page references.
+5. Review generated answers and source-page references.
 
 ## Security
 
